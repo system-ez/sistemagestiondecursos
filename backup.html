@@ -1,0 +1,74 @@
+<!-- Botón flotante para copias de seguridad -->
+<div class="backup-floating-btn" id="backupFloatingBtn">
+    <i class="fas fa-database"></i>
+</div>
+
+<!-- Modal de copias de seguridad -->
+<div class="backup-modal" id="backupModal">
+    <div class="backup-modal-content">
+        <div class="backup-modal-header">
+            <h2>Gestión de Copias de Seguridad</h2>
+            <span class="backup-close">&times;</span>
+        </div>
+        
+        <div class="backup-actions">
+            <div class="backup-action-card">
+                <div class="backup-action-header">
+                    <div class="backup-action-icon">
+                        <i class="fas fa-download"></i>
+                    </div>
+                    <h3 class="backup-action-title">Crear Copia de Seguridad</h3>
+                </div>
+                <p class="backup-action-description">
+                    Crea una copia de seguridad de todos los datos del sistema. Esta copia incluye cursos, estudiantes, profesores, pagos y configuraciones.
+                </p>
+                <div class="backup-action-buttons">
+                    <button class="btn btn-primary" id="createBackupBtn">
+                        <i class="fas fa-download"></i> Crear Copia de Seguridad
+                    </button>
+                </div>
+            </div>
+            
+            <div class="backup-action-card">
+                <div class="backup-action-header">
+                    <div class="backup-action-icon">
+                        <i class="fas fa-upload"></i>
+                    </div>
+                    <h3 class="backup-action-title">Restaurar Sistema</h3>
+                </div>
+                <p class="backup-action-description">
+                    Restaura el sistema desde una copia de seguridad anterior. Esta acción reemplazará todos los datos actuales.
+                </p>
+                <div class="backup-action-buttons">
+                    <input type="file" id="backupFileInput" accept=".json" style="display: none;">
+                    <button class="btn btn-warning" id="restoreBackupBtn">
+                        <i class="fas fa-upload"></i> Restaurar desde Archivo
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="backup-history">
+            <h3>Historial de Copias de Seguridad</h3>
+            <div class="backup-history-list" id="backupHistoryList">
+                <!-- Las copias de seguridad se cargarán aquí dinámicamente -->
+                <div class="backup-empty-state">
+                    <i class="fas fa-history"></i>
+                    <p>No hay copias de seguridad disponibles</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmación interno para backup -->
+<div class="backup-confirmation-modal" id="backupConfirmationModal">
+    <div class="backup-confirmation-content">
+        <h3 id="backupConfirmationTitle">Confirmar acción</h3>
+        <p id="backupConfirmationMessage">¿Está seguro de que desea realizar esta acción?</p>
+        <div class="backup-confirmation-buttons">
+            <button class="btn btn-danger" id="backupConfirmYes">Sí, continuar</button>
+            <button class="btn btn-secondary" id="backupConfirmNo">Cancelar</button>
+        </div>
+    </div>
+</div>

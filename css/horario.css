@@ -1,0 +1,522 @@
+/* Estilos para el Módulo de Horario Semanal */
+
+/* Contenedor principal del horario */
+.horario-container {
+    padding: 20px;
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+/* Cabecera del horario */
+.horario-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.horario-header h2 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1.8rem;
+}
+
+.horario-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.week-navigation {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    background: var(--bg-primary);
+    border-radius: 8px;
+    padding: 5px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.week-navigation button {
+    padding: 8px 12px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 0.9rem;
+}
+
+.week-navigation button:hover:not(:disabled) {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.week-navigation button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.week-display {
+    font-weight: 500;
+    color: var(--text-primary);
+    min-width: 200px;
+    text-align: center;
+    padding: 8px 12px;
+    background: var(--bg-primary);
+    border-radius: 5px;
+    border: 1px solid var(--border);
+}
+
+/* Botón de agregar actividad - CORREGIDO para modo claro */
+.btn-agregar-actividad {
+    background: #28a745; /* Verde sólido */
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: all 0.3s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    border: 1px solid #218838;
+}
+
+.btn-agregar-actividad:hover {
+    background: #218838; /* Verde más oscuro al hover */
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.btn-agregar-actividad i {
+    color: white;
+    font-size: 1rem;
+}
+
+/* Modo oscuro - mantener mismo color pero ajustar sombra */
+.dark-mode .btn-agregar-actividad {
+    background: #28a745;
+    color: white;
+    border: 1px solid #34ce57;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+}
+
+.dark-mode .btn-agregar-actividad:hover {
+    background: #34ce57;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+/* Leyenda de colores */
+.leyenda-colores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: var(--bg-primary);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+}
+
+.leyenda-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-secondary);
+    padding: 5px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+}
+
+.color-muestra {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+}
+
+.curso-nombre {
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+/* Grid del horario */
+.horario-grid {
+    display: grid;
+    grid-template-columns: 80px repeat(5, 1fr);
+    gap: 2px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: var(--border);
+}
+
+.horario-grid-header {
+    background: var(--header-bg);
+    font-weight: bold;
+    text-align: center;
+    padding: 15px 5px;
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--border);
+    text-transform: uppercase;
+    font-size: 0.9rem;
+}
+
+.horario-grid-header:first-child {
+    background: var(--header-bg);
+    color: var(--text-primary);
+}
+
+.horario-time-slot {
+    background: var(--bg-primary);
+    padding: 10px 5px;
+    text-align: center;
+    font-weight: 500;
+    color: var(--text-primary);
+    border-right: 1px solid var(--border);
+    font-size: 0.85rem;
+}
+
+.horario-cell {
+    background: var(--bg-primary);
+    min-height: 80px;
+    padding: 5px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    transition: background-color 0.2s;
+}
+
+.horario-cell:hover {
+    background: var(--hover-bg);
+}
+
+/* Eventos en el horario */
+.horario-evento {
+    color: white;
+    padding: 6px;
+    margin: 2px 0;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.horario-evento:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    filter: brightness(1.1);
+}
+
+.horario-evento .evento-titulo {
+    font-weight: bold;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: white;
+}
+
+.horario-evento .evento-hora {
+    font-size: 0.7rem;
+    opacity: 0.9;
+    color: white;
+}
+
+.horario-evento .evento-profesor {
+    font-size: 0.7rem;
+    opacity: 0.8;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: white;
+}
+
+/* Modal para agregar actividad */
+.modal-lg {
+    max-width: 600px;
+    width: 90%;
+}
+
+.actividad-form {
+    padding: 20px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    transition: all 0.3s;
+    font-size: 0.95rem;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+}
+
+.form-control.error {
+    border-color: #dc3545;
+}
+
+.error-message {
+    color: #dc3545;
+    font-size: 0.8rem;
+    margin-top: 5px;
+    display: none;
+}
+
+/* Time picker personalizado */
+.time-picker {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.time-picker input {
+    flex: 1;
+}
+
+/* Vista semanal vacía */
+.empty-week-message {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px;
+    background: var(--bg-primary);
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+/* Botones del modal */
+.modal-content .btn-primary {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s;
+}
+
+.modal-content .btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.modal-content .btn-warning {
+    background: #ffc107;
+    color: #212529;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s;
+}
+
+.modal-content .btn-warning:hover {
+    background: #e0a800;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.modal-content .btn-danger {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s;
+}
+
+.modal-content .btn-danger:hover {
+    background: #c82333;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .horario-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .horario-controls {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .week-navigation {
+        width: 100%;
+        justify-content: space-between;
+    }
+    
+    .week-display {
+        min-width: auto;
+        width: 100%;
+    }
+    
+    .btn-agregar-actividad {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .horario-grid {
+        grid-template-columns: 60px repeat(5, 1fr);
+        font-size: 0.8rem;
+    }
+    
+    .horario-evento {
+        padding: 4px;
+        font-size: 0.7rem;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .modal-lg {
+        width: 95%;
+        margin: 10px auto;
+    }
+}
+
+/* Estilos para los colores de cursos - más vibrantes */
+.color-curso-1 { background: #FF6B6B; } /* Rojo coral */
+.color-curso-2 { background: #4ECDC4; } /* Turquesa */
+.color-curso-3 { background: #45B7D1; } /* Azul claro */
+.color-curso-4 { background: #96CEB4; } /* Verde menta */
+.color-curso-5 { background: #FFEEAD; color: #333; } /* Amarillo claro */
+.color-curso-6 { background: #D4A5A5; } /* Rosa pastel */
+.color-curso-7 { background: #9B59B6; } /* Púrpura */
+.color-curso-8 { background: #3498DB; } /* Azul */
+.color-curso-9 { background: #E67E22; } /* Naranja */
+.color-curso-10 { background: #2ECC71; } /* Verde */
+
+/* Tooltip para eventos */
+.horario-evento {
+    position: relative;
+}
+
+.horario-evento:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.9);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 1000;
+    border: 1px solid rgba(255,255,255,0.2);
+    pointer-events: none;
+    font-weight: normal;
+    line-height: 1.4;
+}
+
+/* Estilos específicos para modo claro */
+:root {
+    --primary-color: #4361ee;
+    --primary-dark: #3a56d4;
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --text-primary: #212529;
+    --text-secondary: #6c757d;
+    --border: #dee2e6;
+    --header-bg: #e9ecef;
+    --hover-bg: #f1f3f5;
+}
+
+/* Modo oscuro */
+.dark-mode {
+    --bg-primary: #1a1a1a;
+    --bg-secondary: #2d2d2d;
+    --text-primary: #f8f9fa;
+    --text-secondary: #adb5bd;
+    --border: #404040;
+    --header-bg: #2d2d2d;
+    --hover-bg: #3d3d3d;
+}
+
+.horario-evento .evento-unidad {
+    font-size: 0.7rem;
+    opacity: 0.9;
+    margin: 2px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.horario-evento .evento-unidad i {
+    font-size: 0.6rem;
+    margin-right: 2px;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* Ajustar altura de las celdas para el nuevo contenido */
+.horario-cell {
+    min-height: 100px; /* Aumentado de 80px a 100px */
+    padding: 5px;
+}
+
+/* Ajustes responsive */
+@media (max-width: 768px) {
+    .horario-cell {
+        min-height: 90px;
+    }
+    
+    .horario-evento .evento-unidad {
+        font-size: 0.65rem;
+    }
+}

@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Cursos</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <link rel="stylesheet" href="css/backup.css">
+    <link rel="stylesheet" href="css/chatbot.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <!-- Para generar PDFs -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- Opcional: Para paquetes ZIP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<!-- Font Awesome para iconos -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- CryptoJS para encriptación (opcional) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    
+   
+</head>
+<body>
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Session timeout warning -->
+    <div class="session-timeout-warning" id="sessionTimeoutWarning">
+        <i class="fas fa-clock"></i> Su sesión expirará en <span id="timeoutCountdown">5:00</span>. ¿Desea extenderla?
+        <button id="extendSessionBtn" class="btn btn-sm" style="margin-left: 10px;">Extender sesión</button>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div class="confirmation-modal" id="confirmationModal">
+        <div class="confirmation-content">
+            <h3 id="confirmationTitle">Confirmar acción</h3>
+            <p id="confirmationMessage">¿Está seguro de que desea realizar esta acción?</p>
+            <div class="confirmation-buttons">
+                <button id="confirmYes" class="btn btn-danger">Sí</button>
+                <button id="confirmNo" class="btn btn-secondary">No</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div class="dashboard" id="dashboardSection">
+        <!-- Header -->
+        <header class="header">
+            <div class="container header-content">
+                <div class="header-left">
+                    <button class="mobile-menu-btn" id="mobileMenuBtn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <img id="headerLogo" class="header-logo" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iIzQzNjFlZSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBkeT0iLjM1ZW0iIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiIGZvbnQtc2l6U9iMjQiPkxPR088L3RleHQ+PC9zdmc+" alt="Logo">
+                    <h1 class="header-title">Sistema de Gestión de Cursos</h1>
+                </div>
+                
+                <div class="header-actions">
+                    <!-- Desktop Session Timer -->
+
+                    
+                    <div class="user-menu">
+                        <button class="user-menu-btn">
+                            <!-- Se quitó el icono del avatar aquí -->
+                            <span id="userName">Usuario</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="user-menu-content">
+                            <a href="#" id="editProfileBtn"><i class="fas fa-user-edit"></i> Editar Perfil</a>
+                            <a href="#" id="uploadLogoBtn" style="display: none;"><i class="fas fa-image"></i> Cambiar Logo</a>
+                            <a href="#" id="manageUsersBtn" style="display: none;"><i class="fas fa-users-cog"></i> Administrar Usuarios</a>
+                            <a href="#" id="toggleDarkMode"><i class="fas fa-moon"></i> <span id="darkModeText">Modo Oscuro</span></a>
+                            <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a>
+                        </div>
+                    </div>
+                    
+                    <!-- Mobile Session Timer -->
+                    <div class="mobile-session-timer" id="mobileSessionTimer">
+                        <i class="fas fa-clock"></i> <span id="mobileSessionTimeRemaining">30:00</span>
+                    </div>
+                    
+                    <!-- Mobile User Avatar -->
+                    <div class="mobile-user-avatar" id="mobileUserAvatar">
+                        U
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <ul class="sidebar-menu">
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link active" data-section="dashboard">
+                        <i class="fas fa-home"></i>
+                        <span>Panel Principal</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" data-section="cursos">
+                        <i class="fas fa-book"></i>
+                        <span>Cursos</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" data-section="estudiantes">
+                        <i class="fas fa-users"></i>
+                        <span>Estudiantes</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" data-section="instructores">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <span>Profesores</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+    <a href="#" class="sidebar-link" data-section="horario">
+        <i class="fas fa-calendar-alt"></i>
+        <span>Horario Semanal</span>
+    </a>
+</li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" data-section="pagos">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>Pagos</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+    <a href="#" class="sidebar-link" data-section="inasistencias">
+        <i class="fas fa-chalkboard-teacher"></i>
+        <span>Asistencia Profesores</span>
+    </a>
+</li>
+
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" data-section="estadisticas">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Estadísticas</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+    <a href="#" class="sidebar-link" data-section="calificaciones">
+        <i class="fas fa-graduation-cap"></i>
+        <span>Calificaciones</span>
+    </a>
+</li>
+<li class="sidebar-item">
+    <a href="#" class="sidebar-link" data-section="inasistencias-estudiantes">
+        <i class="fas fa-user-clock"></i>
+        <span>Asistencia por Clases</span>
+    </a>
+</li>
+<li class="sidebar-item">
+    <a href="#" class="sidebar-link" data-section="gestion-plantillas">
+        <i class="fas fa-file-alt"></i>
+        <span>Plantillas</span>
+    </a>
+</li>
+<li class="sidebar-item">
+    <a href="#" class="sidebar-link" data-section="editor-certificados">
+        <i class="fas fa-edit"></i>
+        <span>Editor</span>
+    </a>
+</li>
+<li class="sidebar-item">
+    <a href="#" class="sidebar-link" data-section="rellenar-certificados">
+        <i class="fas fa-pen-fancy"></i>
+        <span>Rellenar</span>
+    </a>
+</li>
+<li class="sidebar-item">
+    <a href="#" class="sidebar-link" data-section="generar-certificados">
+        <i class="fas fa-file-pdf"></i>
+        <span>Certificados</span>
+    </a>
+</li>
+<li class="sidebar-item">
+    <a href="#" class="sidebar-link" data-section="recordatorios">
+        <i class="fas fa-bell"></i>
+        <span>Recordatorios</span>
+    </a>
+</li>
+            </ul>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="#" class="mobile-menu-item" id="mobileEditProfileBtn">
+                <i class="fas fa-user-edit"></i> Editar Perfil
+            </a>
+            <a href="#" class="mobile-menu-item" id="mobileUploadLogoBtn" style="display: none;">
+                <i class="fas fa-image"></i> Cambiar Logo
+            </a>
+            <a href="#" class="mobile-menu-item" id="mobileManageUsersBtn" style="display: none;">
+                <i class="fas fa-users-cog"></i> Administrar Usuarios
+            </a>
+            <a href="#" class="mobile-menu-item" id="mobileToggleDarkMode">
+                <i class="fas fa-moon"></i> <span id="mobileDarkModeText">Modo Oscuro</span>
+            </a>
+            <a href="#" class="mobile-menu-item" id="mobileLogoutBtn">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </a>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <!-- Dashboard Section -->
+            <div class="content-section active" id="dashboard">
+                <div class="welcome-container">
+                    <h1 class="welcome-title">¡Bienvenido, <span id="welcomeUserName">Usuario</span>!</h1>
+                    <p class="welcome-subtitle">Gestiona tus cursos y estudiantes de manera eficiente</p>
+                </div>
+
+                <div class="dashboard-shortcuts">
+                    <div class="shortcut-card" data-section="cursos">
+                        <div class="shortcut-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="shortcut-content">
+                            <h3>Gestionar Cursos</h3>
+                            <p>Administra todos los cursos del sistema</p>
+                        </div>
+                    </div>
+
+                    <div class="shortcut-card" data-section="estudiantes">
+                        <div class="shortcut-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="shortcut-content">
+                            <h3>Gestionar Estudiantes</h3>
+                            <p>Administra los estudiantes registrados</p>
+                        </div>
+                    </div>
+
+                    <div class="shortcut-card" data-section="instructores">
+                        <div class="shortcut-icon">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </div>
+                        <div class="shortcut-content">
+                            <h3>Gestionar Profesores</h3>
+                            <p>Administra los profesores del sistema</p>
+                        </div>
+                    </div>
+
+                    <div class="shortcut-card" data-section="pagos">
+                        <div class="shortcut-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="shortcut-content">
+                            <h3>Gestionar Pagos</h3>
+                            <p>Administra los pagos de estudiantes</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-activity">
+                    <h2>Actividad Reciente</h2>
+                    <ul class="activity-list" id="recentActivityList">
+                        <li class="activity-item">
+                            <div class="activity-icon">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-title">Bienvenido al Sistema de Gestión de Cursos</div>
+                                <div class="activity-time">Inicio de sesión exitoso</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Cursos Section -->
+            <div class="content-section" id="cursos">
+                <div class="section-header">
+                    <h2>Gestión de Cursos</h2>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchCursos" placeholder="Buscar cursos...">
+                    </div>
+                    <button class="btn btn-success" id="addCursoBtn"><i class="fas fa-plus"></i> Agregar Curso</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Duración</th>
+                                <th>Instructor</th>
+                                <th>Precio</th>
+                                <th>Categoría</th>
+                                <th>Tipo</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cursosTableBody">
+                            <!-- Los cursos se cargarán dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Estudiantes Section -->
+            <div class="content-section" id="estudiantes">
+                <div class="section-header">
+                    <h2>Gestión de Estudiantes</h2>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchEstudiantes" placeholder="Buscar estudiantes...">
+                    </div>
+                    <button class="btn btn-success" id="addEstudianteBtn"><i class="fas fa-plus"></i> Agregar Estudiante</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Cédula</th>
+                                <th>Nombre Completo</th>
+                                <th>Email</th>
+                                <th>Teléfono</th>
+                                <th>Curso</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="estudiantesTableBody">
+                            <!-- Los estudiantes se cargarán dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Profesores Section -->
+            <div class="content-section" id="instructores">
+                <div class="section-header">
+                    <h2>Gestión de Profesores</h2>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInstructores" placeholder="Buscar profesores...">
+                    </div>
+                    <button class="btn btn-success" id="addInstructorBtn"><i class="fas fa-plus"></i> Agregar Profesor</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Correo Electrónico</th>
+                                <th>Teléfono</th>
+                                <th>Especialidad</th>
+                                <th>Curso que Imparte</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="instructoresTableBody">
+                            <!-- Los profesores se cargarán dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pagos Section -->
+            <div class="content-section" id="pagos">
+                <div class="section-header">
+                    <h2>Gestión de Pagos</h2>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchPagos" placeholder="Buscar pagos...">
+                    </div>
+                    <button class="btn btn-success" id="addPagoBtn"><i class="fas fa-plus"></i> Agregar Pago</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Estudiante</th>
+                                <th>Curso</th>
+                                <th>Monto</th>
+                                <th>Fecha de Pago</th>
+                                <th>Método de Pago</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pagosTableBody">
+                            <!-- Los pagos se cargarán dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Inasistencias Section -->
+           <!-- Inasistencias Section (ahora para Profesores) -->
+<div class="content-section" id="inasistencias">
+    <div class="section-header">
+        <h2>Control de Asistencia de Profesores</h2>
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInasistencias" placeholder="Buscar asistencias...">
+        </div>
+        <button class="btn btn-success" id="addInasistenciaBtn">
+            <i class="fas fa-plus"></i> Registrar Asistencia
+        </button>
+    </div>
+
+    <div class="table-container">
+        <table class="inventory-table">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Curso</th>
+                    <th>Profesor</th>
+                    <th>Asistió</th>
+                    <th>Justificación</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="inasistenciasTableBody">
+                <!-- Las asistencias se cargarán dinámicamente -->
+            </tbody>
+        </table>
+    </div>
+</div>
+            <!-- Estadísticas Section -->
+            <div class="content-section" id="estadisticas">
+                <div class="section-header">
+                    <h2>Estadísticas del Sistema</h2>
+                </div>
+                
+                <!-- Panel de Métricas -->
+                <div class="metrics-panel">
+                    <div class="metric-card">
+                        <div class="metric-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="metric-content">
+                            <h3 id="totalCursos">0</h3>
+                            <p>Total de Cursos</p>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="metric-content">
+                            <h3 id="totalEstudiantes">0</h3>
+                            <p>Total de Estudiantes</p>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-icon">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </div>
+                        <div class="metric-content">
+                            <h3 id="totalProfesores">0</h3>
+                            <p>Total de Profesores</p>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="metric-content">
+                            <h3 id="totalIngresos">$0</h3>
+                            <p>Ingresos Totales</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sistema de Visualización de Datos -->
+                <div class="charts-container">
+                    <div class="chart-wrapper">
+                        <h3>Distribución de Estudiantes por Curso</h3>
+                        <canvas id="distribucionCursosChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-wrapper">
+                        <h3>Estados de Estudiantes</h3>
+                        <canvas id="estadosEstudiantesChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-wrapper">
+                        <h3>Ingresos Mensuales</h3>
+                        <canvas id="ingresosMensualesChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-wrapper">
+                        <h3>Estado de Pagos</h3>
+                        <canvas id="estadoPagosChart"></canvas>
+                    </div>
+                    
+                    <!-- Nuevas Gráficas -->
+                    <div class="chart-wrapper">
+                        <h3>Estado de Profesores</h3>
+                        <canvas id="estadoProfesoresChart"></canvas>
+                    </div>
+                    
+                </div>
+            </div>
+
+            <!-- Calificaciones Section -->
+<div class="content-section" id="calificaciones">
+    <div class="section-header">
+        <h2>Gestión de Calificaciones</h2>
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchCalificaciones" placeholder="Buscar calificaciones...">
+        </div>
+        <div>
+            <button class="btn btn-info" id="generarReporteBtn">
+                <i class="fas fa-file-pdf"></i> Generar Reporte
+            </button>
+            <button class="btn btn-success" id="addCalificacionBtn">
+                <i class="fas fa-plus"></i> Agregar Calificación
+            </button>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="inventory-table">
+            <thead>
+                <tr>
+                    <th>Estudiante</th>
+                    <th>Curso</th>
+                    <th>Unidad</th>
+                    <th>Calificación</th>
+                    <th>Promedio</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="calificacionesTableBody">
+                <!-- Las calificaciones se cargarán dinámicamente -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Nueva Sección de Inasistencias de Estudiantes -->
+<div class="content-section" id="inasistencias-estudiantes">
+    <div class="section-header">
+        <h2>Control de Asistencia por Clases</h2>
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInasistenciasEstudiantes" placeholder="Buscar asistencias...">
+        </div>
+        <div>
+            <button class="btn btn-info" id="toggleVistaBtn">
+                <i class="fas fa-sitemap"></i> Vista Jerárquica
+            </button>
+            <button class="btn btn-success" id="addInasistenciaEstudianteBtn">
+                <i class="fas fa-plus"></i> Registrar Asistencia
+            </button>
+        </div>
+    </div>
+
+    <!-- Vista de Tabla -->
+    <div id="vistaTablaInasistencias">
+        <div class="table-container">
+            <table class="inventory-table">
+                <thead>
+                    <tr>
+                        <th>Curso</th>
+                        <th>Unidad/Clase</th>
+                        <th>Estudiante</th>
+                        <th>Fecha</th>
+                        <th>Asistió</th>
+                        <th>Justificación</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="inasistenciasEstudiantesTableBody">
+                    <!-- Los registros se cargarán dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Vista Jerárquica -->
+    <div id="vistaJerarquicaInasistencias" style="display: none;">
+        <!-- La estructura jerárquica se cargará dinámicamente -->
+    </div>
+</div>
+
+<!-- Módulo 1: Gestión de Plantillas -->
+<div class="content-section" id="gestion-plantillas">
+    <div class="section-header">
+        <h2>Gestión de Plantillas de Certificados</h2>
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchPlantillas" placeholder="Buscar plantillas...">
+        </div>
+        <div>
+            <button class="btn btn-info" id="toggleVistaPlantillasBtn">
+                <i class="fas fa-list"></i> Vista Lista
+            </button>
+            <button class="btn btn-success" id="addPlantillaBtn">
+                <i class="fas fa-plus"></i> Nueva Plantilla
+            </button>
+        </div>
+    </div>
+
+    <!-- Vista de Cuadrícula -->
+    <div id="vistaCuadriculaPlantillas" class="plantillas-grid">
+        <div class="grid-container" id="plantillasGridContainer">
+            <!-- Las plantillas se cargarán dinámicamente -->
+        </div>
+    </div>
+
+    <!-- Vista de Lista -->
+    <div id="vistaListaPlantillas" class="plantillas-list" style="display: none;">
+        <div class="table-container">
+            <table class="inventory-table">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Fecha Creación</th>
+                        <th>Campos</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="plantillasTableBody">
+                    <!-- Las plantillas se cargarán dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Controles de paginación -->
+    <div class="pagination-controls" id="plantillasPagination"></div>
+</div>
+
+<!-- Módulo 2: Editor de Certificados -->
+<div class="content-section" id="editor-certificados">
+    <div class="section-header">
+        <h2>Editor de Certificados</h2>
+        <div>
+            <button class="btn btn-secondary" id="cargarFondoBtn">
+                <i class="fas fa-image"></i> Cargar Fondo
+            </button>
+            <button class="btn btn-info" id="guardarPlantillaBtn">
+                <i class="fas fa-save"></i> Guardar Plantilla
+            </button>
+            <button id="guardarCambiosBtn" class="btn btn-warning" style="display: none;">
+        <i class="fas fa-pen"></i> Guardar Cambios
+    </button>
+        </div>
+    </div>
+
+    <div class="editor-container">
+        <div class="editor-toolbar">
+            <div class="toolbar-section">
+                <h4>Campos Predefinidos</h4>
+                <div class="predefined-fields">
+                    <button class="btn btn-sm btn-outline-primary add-field-btn" data-field="nombre">Nombre</button>
+                    <button class="btn btn-sm btn-outline-primary add-field-btn" data-field="curso">Curso</button>
+                    <button class="btn btn-sm btn-outline-primary add-field-btn" data-field="fecha">Fecha</button>
+                    <button class="btn btn-sm btn-outline-primary add-field-btn" data-field="instructor">Instructor</button>
+                    <button class="btn btn-sm btn-outline-primary add-field-btn" data-field="horas">Horas</button>
+                </div>
+            </div>
+            
+            <div class="toolbar-section">
+                <h4>Campo Personalizado</h4>
+                <div class="custom-field-input">
+                    <input type="text" id="customFieldName" placeholder="Nombre del campo" class="form-control">
+                    <button class="btn btn-sm btn-success" id="addCustomFieldBtn">Agregar</button>
+                </div>
+            </div>
+            
+            <div class="toolbar-section">
+                <h4>Estilo de Texto</h4>
+                <div class="style-controls">
+                    <select id="fontFamily" class="form-control">
+                        <option value="Arial">Arial</option>
+                        <option value="Times New Roman">Times New Roman</option>
+                        <option value="Helvetica">Helvetica</option>
+                        <option value="Courier New">Courier New</option>
+                        <option value="Georgia">Georgia</option>
+                    </select>
+                    <input type="number" id="fontSize" class="form-control" placeholder="Tamaño" min="8" max="72" value="16">
+                    <input type="color" id="fontColor" class="form-control" value="#000000">
+                    <select id="textAlign" class="form-control">
+                        <option value="left">Izquierda</option>
+                        <option value="center">Centro</option>
+                        <option value="right">Derecha</option>
+                    </select>
+                    <div class="format-buttons">
+                        <button class="btn btn-sm" id="boldBtn"><i class="fas fa-bold"></i></button>
+                        <button class="btn btn-sm" id="italicBtn"><i class="fas fa-italic"></i></button>
+                        <button class="btn btn-sm" id="underlineBtn"><i class="fas fa-underline"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="editor-canvas-container">
+            <div class="canvas-wrapper">
+                <div id="certificateCanvas" class="certificate-canvas">
+                    <!-- Aquí se renderizará el certificado -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Módulo 3: Rellenar Certificados -->
+<div class="content-section" id="rellenar-certificados">
+    <div class="section-header">
+        <h2>Rellenar Certificados</h2>
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchCertificadosRellenar" placeholder="Buscar plantillas...">
+        </div>
+    </div>
+
+    <div class="plantillas-seleccion">
+        <div class="grid-container" id="plantillasRellenarContainer">
+            <!-- Las plantillas para rellenar se cargarán dinámicamente -->
+        </div>
+    </div>
+
+    <!-- Formulario para rellenar certificado -->
+    <div id="formularioCertificado" style="display: none;">
+        <div class="certificado-form-container">
+            <h3 id="formularioTitulo">Rellenar Certificado</h3>
+            <form id="certificadoForm">
+                <div id="camposFormulario">
+                    <!-- Los campos se generarán dinámicamente -->
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Guardar Certificado</button>
+                    <button type="button" id="cancelarRellenarBtn" class="btn btn-warning">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Módulo 4: Generar Certificados -->
+<div class="content-section" id="generar-certificados">
+    <div class="section-header">
+        <h2>Generar Certificados</h2>
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchCertificados" placeholder="Buscar certificados...">
+        </div>
+        <div>
+            <button class="btn btn-info" id="descargarMasivoBtn">
+                <i class="fas fa-download"></i> Descargar Masivo
+            </button>
+            <button class="btn btn-success" id="filtrarCertificadosBtn">
+                <i class="fas fa-filter"></i> Filtrar
+            </button>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filters-container" id="filtrosCertificados" style="display: none;">
+        <div class="filter-row">
+            <div class="form-group">
+                <label for="filtroPlantilla">Plantilla</label>
+                <select id="filtroPlantilla" class="form-control">
+                    <option value="">Todas las plantillas</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="filtroFechaInicio">Fecha Inicio</label>
+                <input type="date" id="filtroFechaInicio" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="filtroFechaFin">Fecha Fin</label>
+                <input type="date" id="filtroFechaFin" class="form-control">
+            </div>
+            <div class="form-group">
+                <button class="btn btn-primary" id="aplicarFiltrosBtn">Aplicar Filtros</button>
+                <button class="btn btn-secondary" id="limpiarFiltrosBtn">Limpiar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vista de certificados -->
+    <div class="certificados-container">
+        <div class="table-container">
+            <table class="inventory-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Plantilla</th>
+                        <th>Estudiante</th>
+                        <th>Fecha Creación</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="certificadosTableBody">
+                    <!-- Los certificados se cargarán dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Controles de paginación -->
+    <div class="pagination-controls" id="certificadosPagination"></div>
+</div>
+<!-- Sección de Recordatorios -->
+<div class="content-section" id="recordatorios">
+    <div class="section-header">
+        <h2>Recordatorios y Calendario</h2>
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchRecordatorios" placeholder="Buscar recordatorios...">
+        </div>
+        <div>
+            <button class="btn btn-info" id="testVoiceBtn">
+                <i class="fas fa-volume-up"></i> Probar Voz
+            </button>
+            <button class="btn btn-success" id="addRecordatorioBtn">
+                <i class="fas fa-plus"></i> Agregar Recordatorio
+            </button>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Panel de Calendario -->
+        <div class="col-md-8">
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <button class="btn btn-sm btn-secondary" id="prevMonthBtn">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <h3 id="currentMonthYear">Mes Año</h3>
+                    <button class="btn btn-sm btn-secondary" id="nextMonthBtn">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                <div class="calendar" id="calendar">
+                    <!-- El calendario se generará dinámicamente -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel de Configuración -->
+        <div class="col-md-4">
+            <div class="config-panel">
+                <h4>Configuración de Alertas</h4>
+                
+                <div class="form-group">
+                    <label for="voiceAlertsToggle">Alertas de Voz</label>
+                    <label class="status-toggle">
+                        <input type="checkbox" id="voiceAlertsToggle" checked>
+                        <span class="status-slider"></span>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label for="reminderTime">Recordatorio Previo</label>
+                    <select id="reminderTime" class="form-control">
+                        <option value="0">En el momento</option>
+                        <option value="5" selected>5 minutos antes</option>
+                        <option value="10">10 minutos antes</option>
+                        <option value="15">15 minutos antes</option>
+                        <option value="30">30 minutos antes</option>
+                        <option value="60">1 hora antes</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="notificationTypes">Tipos de Notificación</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="notificationTypes" value="nuevo_instructor" checked>
+                            Nuevo Instructor
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="notificationTypes" value="nuevo_curso" checked>
+                            Nuevo Curso
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="notificationTypes" value="curso_finalizado" checked>
+                            Curso Finalizado
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="notificationTypes" value="reuniones" checked>
+                            Reuniones
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="notificationTypes" value="eventos" checked>
+                            Eventos
+                        </label>
+                    </div>
+                </div>
+
+                <div class="upcoming-events">
+                    <h5>Próximos Eventos</h5>
+                    <div id="upcomingEventsList">
+                        <!-- Los eventos próximos se cargarán aquí -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de Recordatorios -->
+    <div class="recordatorios-list mt-4">
+        <h4>Recordatorios Activos</h4>
+        <div class="table-container">
+            <table class="inventory-table">
+                <thead>
+                    <tr>
+                        <th>Título</th>
+                        <th>Tipo</th>
+                        <th>Fecha y Hora</th>
+                        <th>Recordatorio</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="recordatoriosTableBody">
+                    <!-- Los recordatorios se cargarán dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<!-- Módulo de Horario Semanal -->
+<div class="content-section" id="horario">
+    <div class="horario-container">
+        <div class="horario-header">
+            <h2><i class="fas fa-calendar-week"></i> Horario Semanal de Clases</h2>
+            <div class="horario-controls">
+                <div class="week-navigation">
+                    <button id="prevWeekBtn" title="Semana anterior">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <span id="weekDisplay" class="week-display"></span>
+                    <button id="nextWeekBtn" title="Semana siguiente">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                <button class="btn-agregar-actividad" id="addActividadBtn">
+                    <i class="fas fa-plus"></i> Agregar Actividad
+                </button>
+            </div>
+        </div>
+
+        <!-- Leyenda de colores por curso -->
+        <div class="leyenda-colores" id="leyendaColores"></div>
+
+        <!-- Grid del horario -->
+        <div class="horario-grid" id="horarioGrid">
+            <!-- Los encabezados y celdas se generarán dinámicamente -->
+        </div>
+    </div>
+</div>
+
+<!-- Modal para agregar/editar actividad -->
+<div id="actividadModal" class="modal">
+    <div class="modal-content modal-lg">
+        <div class="modal-header">
+            <h2 id="actividadModalTitle">Agregar Nueva Actividad</h2>
+            <span class="close">&times;</span>
+        </div>
+        <div id="actividadAlert" class="alert" style="display: none;"></div>
+        <form id="actividadForm" class="actividad-form">
+            <input type="hidden" id="actividadId">
+            <input type="hidden" id="actividadFecha">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="actividadCurso">Curso *</label>
+                    <select id="actividadCurso" class="form-control" required>
+                        <option value="">Seleccione un curso</option>
+                    </select>
+                    <div class="error-message" id="actividadCursoError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="actividadUnidad">Unidad *</label>
+                    <select id="actividadUnidad" class="form-control" required>
+                        <option value="">Seleccione una unidad</option>
+                    </select>
+                    <div class="error-message" id="actividadUnidadError"></div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="actividadProfesor">Profesor *</label>
+                    <select id="actividadProfesor" class="form-control" required>
+                        <option value="">Seleccione un profesor</option>
+                    </select>
+                    <div class="error-message" id="actividadProfesorError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="actividadFechaInput">Fecha *</label>
+                    <input type="date" id="actividadFechaInput" class="form-control" required>
+                    <div class="error-message" id="actividadFechaError"></div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="actividadHoraInicio">Hora Inicio *</label>
+                    <input type="time" id="actividadHoraInicio" class="form-control" required>
+                    <div class="error-message" id="actividadHoraInicioError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="actividadHoraFin">Hora Fin *</label>
+                    <input type="time" id="actividadHoraFin" class="form-control" required>
+                    <div class="error-message" id="actividadHoraFinError"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="actividadDescripcion">Descripción (opcional)</label>
+                <textarea id="actividadDescripcion" class="form-control" rows="2" placeholder="Notas adicionales sobre la actividad..."></textarea>
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 20px;">
+                <button type="submit" class="btn btn-primary">Guardar Actividad</button>
+                <button type="button" id="cancelActividadBtn" class="btn btn-warning">Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal para ver/editar actividad existente -->
+<div id="verActividadModal" class="modal">
+    <div class="modal-content modal-lg">
+        <div class="modal-header">
+            <h2>Detalles de la Actividad</h2>
+            <span class="close">&times;</span>
+        </div>
+        <div id="verActividadContent" style="padding: 20px;">
+            <!-- El contenido se cargará dinámicamente -->
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Espera Section -->
+<section id="lista-espera" class="content-section">
+    <div class="section-header">
+        <h2><i class="fas fa-clock"></i> Lista de Espera</h2>
+        <div class="section-actions">
+            <button class="btn btn-primary" id="addInteresadoBtn">
+                <i class="fas fa-user-plus"></i> Agregar Interesado
+            </button>
+            <button class="btn btn-secondary" id="exportarListaEsperaBtn">
+                <i class="fas fa-download"></i> Exportar
+            </button>
+        </div>
+    </div>
+
+    <!-- Filtros y búsqueda -->
+    <div class="filters-bar">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchListaEspera" placeholder="Buscar por nombre, email o teléfono...">
+        </div>
+        <div class="filter-group">
+            <select id="filtroCursoLista">
+                <option value="">Todos los cursos</option>
+            </select>
+            <select id="filtroEstadoLista">
+                <option value="">Todos los estados</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="contactado">Contactado</option>
+                <option value="interesado">Interesado</option>
+                <option value="no-interesado">No interesado</option>
+                <option value="inscrito">Inscrito</option>
+            </select>
+            <select id="filtroPrioridad">
+                <option value="">Todas las prioridades</option>
+                <option value="alta">Alta</option>
+                <option value="media">Media</option>
+                <option value="baja">Baja</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Estadísticas rápidas -->
+    <div class="stats-cards">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+            <div class="stat-info">
+                <h3 id="totalListaEspera">0</h3>
+                <p>Total en espera</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+            <div class="stat-info">
+                <h3 id="pendientesContacto">0</h3>
+                <p>Pendientes de contacto</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-info">
+                <h3 id="interesadosActivos">0</h3>
+                <p>Interesados activos</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+            <div class="stat-info">
+                <h3 id="inscritosDesdeEspera">0</h3>
+                <p>Inscritos desde espera</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de lista de espera -->
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Nombre</th>
+                    <th>Email</th>
+                    <th>Teléfono</th>
+                    <th>Curso de interés</th>
+                    <th>Fecha registro</th>
+                    <th>Prioridad</th>
+                    <th>Estado</th>
+                    <th>Último contacto</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="listaEsperaTableBody">
+                <tr>
+                    <td colspan="10" style="text-align: center;">Cargando datos...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Controles de paginación -->
+    <div id="listaEsperaPagination" class="pagination-controls"></div>
+</section>
+
+            <!--final-->
+        </div>
+    </div>
+
+    <!-- User Management Modal -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Administrar Usuarios</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div id="userAlert" class="alert" style="display: none;"></div>
+            
+            <div style="text-align: right; margin-bottom: 1rem;">
+                <button id="addUserBtn" class="btn btn-success"><i class="fas fa-plus"></i> Agregar Usuario</button>
+            </div>
+            
+            <div class="table-container">
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Rol</th>
+                            <th>Último acceso</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <!-- Los usuarios se cargarán dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit User Modal -->
+    <div id="userFormModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="userFormTitle">Agregar Nuevo Usuario</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div id="userFormAlert" class="alert" style="display: none;"></div>
+            <form id="userForm">
+                <input type="hidden" id="userId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="usernameInput">Usuario *</label>
+                        <input type="text" id="usernameInput" class="form-control" required maxlength="50" pattern="[a-zA-Z0-9_]+" title="Solo letras, números y guiones bajos">
+                        <div class="error-message" id="usernameError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="userRole">Rol *</label>
+                        <select id="userRole" class="form-control" required>
+                            <option value="Administrador">Administrador</option>
+                            <option value="Empleado">Empleado</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row" id="passwordFields">
+                    <div class="form-group">
+                        <label for="passwordInput">Contraseña *</label>
+                        <div class="password-input-group">
+                            <input type="password" id="passwordInput" class="form-control" required minlength="8" autocomplete="new-password">
+                            <button type="button" class="password-toggle" id="togglePassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength-container">
+                            <div class="password-strength" id="passwordStrength"></div>
+                            <div class="strength-text" id="passwordStrengthText"></div>
+                        </div>
+                        <div class="error-message" id="passwordError"></div>
+                        <small>Mínimo 8 caracteres, incluyendo mayúsculas, minúsculas, números y caracteres especiales</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPasswordInput">Confirmar Contraseña *</label>
+                        <div class="password-input-group">
+                            <input type="password" id="confirmPasswordInput" class="form-control" required autocomplete="new-password">
+                            <button type="button" class="password-toggle" id="toggleConfirmPassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="error-message" id="confirmPasswordError"></div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    <button type="button" id="cancelUserBtn" class="btn btn-warning">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Editar Perfil</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div id="profileAlert" class="alert" style="display: none;"></div>
+            <form id="profileForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="profileUsername">Usuario</label>
+                        <input type="text" id="profileUsername" class="form-control" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="profileName">Nombre *</label>
+                        <input type="text" id="profileName" class="form-control" required>
+                        <div class="error-message" id="profileNameError"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="currentPassword">Contraseña Actual</label>
+                    <div class="password-input-group">
+                        <input type="password" id="currentPassword" class="form-control" autocomplete="current-password">
+                        <button type="button" class="password-toggle" id="toggleCurrentPassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="error-message" id="currentPasswordError"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="newProfilePassword">Nueva Contraseña</label>
+                        <div class="password-input-group">
+                            <input type="password" id="newProfilePassword" class="form-control" autocomplete="new-password" minlength="8">
+                            <button type="button" class="password-toggle" id="toggleNewPassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength-container">
+                            <div class="password-strength" id="newPasswordStrength"></div>
+                            <div class="strength-text" id="newPasswordStrengthText"></div>
+                        </div>
+                        <div class="error-message" id="newPasswordError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirmar Nueva Contraseña</label>
+                        <div class="password-input-group">
+                            <input type="password" id="confirmPassword" class="form-control" autocomplete='new-password'>
+                            <button type="button" class="password-toggle" id="toggleConfirmNewPassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="error-message" id="confirmNewPasswordError"></div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                    <button type="button" id="cancelProfileBtn" class="btn btn-warning">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+   <!-- Modal para agregar/editar curso -->
+<div id="cursoModal" class="modal">
+    <div class="modal-content modal-lg">
+        <div class="modal-header">
+            <h3 id="cursoModalTitle">Agregar Nuevo Curso</h3>
+            <span class="close">&times;</span>
+        </div>
+        <div class="modal-body">
+            <div id="cursoAlert" class="alert" style="display: none;"></div>
+            
+            <form id="cursoForm">
+                <input type="hidden" id="cursoId">
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="cursoNombre">Nombre del Curso *</label>
+                        <input type="text" id="cursoNombre" class="form-control" maxlength="50" placeholder="Ej: Introducción a la Programación">
+                        <div class="error-message" id="cursoNombreError"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cursoDuracion">Duración (horas) *</label>
+                        <input type="text" id="cursoDuracion" class="form-control" placeholder="Ej: 40">
+                        <div class="error-message" id="cursoDuracionError"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cursoInstructor">Instructor *</label>
+                        <input type="text" id="cursoInstructor" class="form-control" maxlength="50" placeholder="Ej: Juan Pérez">
+                        <div class="error-message" id="cursoInstructorError"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cursoPrecio">Precio ($) *</label>
+                        <input type="text" id="cursoPrecio" class="form-control" placeholder="Ej: 299.99">
+                        <div class="error-message" id="cursoPrecioError"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cursoCategoria">Categoría *</label>
+                        <select id="cursoCategoria" class="form-control" style="max-height: 200px; overflow-y: auto;">
+                            <option value="">Seleccione una categoría</option>
+                            <!-- Tecnología -->
+                            <option value="Tecnología">Tecnología</option>
+                            <option value="Programación">Programación</option>
+                            <option value="Desarrollo Web">Desarrollo Web</option>
+                            <option value="Desarrollo Móvil">Desarrollo Móvil</option>
+                            <option value="Ciencia de Datos">Ciencia de Datos</option>
+                            <option value="Inteligencia Artificial">Inteligencia Artificial</option>
+                            <option value="Machine Learning">Machine Learning</option>
+                            <option value="Cloud Computing">Cloud Computing</option>
+                            <option value="Ciberseguridad">Ciberseguridad</option>
+                            <option value="Redes">Redes</option>
+                            <option value="Bases de Datos">Bases de Datos</option>
+                            <option value="DevOps">DevOps</option>
+                            
+                            <!-- Marketing y Ventas -->
+                            <option value="Marketing Digital">Marketing Digital</option>
+                            <option value="Ventas">Ventas</option>
+                            <option value="Atención al Cliente">Atención al Cliente</option>
+                            <option value="Redes Sociales">Redes Sociales</option>
+                            <option value="Community Management">Community Management</option>
+                            <option value="Publicidad">Publicidad</option>
+                            <option value="Copywriting">Copywriting</option>
+                            <option value="Email Marketing">Email Marketing</option>
+                            <option value="Inbound Marketing">Inbound Marketing</option>
+                            
+                            <!-- Finanzas y Administración -->
+                            <option value="Finanzas">Finanzas</option>
+                            <option value="Contabilidad">Contabilidad</option>
+                            <option value="Administración">Administración</option>
+                            <option value="Recursos Humanos">Recursos Humanos</option>
+                            <option value="Liderazgo">Liderazgo</option>
+                            <option value="Gestión de Proyectos">Gestión de Proyectos</option>
+                            <option value="Emprendimiento">Emprendimiento</option>
+                            <option value="Negocios Internacionales">Negocios Internacionales</option>
+                            <option value="Comercio Exterior">Comercio Exterior</option>
+                            <option value="Logística">Logística</option>
+                            <option value="Supply Chain">Supply Chain</option>
+                            <option value="Compras">Compras</option>
+                            
+                            <!-- Diseño y Creatividad -->
+                            <option value="Diseño Gráfico">Diseño Gráfico</option>
+                            <option value="Diseño UX/UI">Diseño UX/UI</option>
+                            <option value="Edición de Video">Edición de Video</option>
+                            <option value="Fotografía">Fotografía</option>
+                            <option value="Música">Música</option>
+                            <option value="Arte y Creatividad">Arte y Creatividad</option>
+                            <option value="Animación">Animación</option>
+                            <option value="Diseño 3D">Diseño 3D</option>
+                            <option value="Ilustración">Ilustración</option>
+                            
+                            <!-- Idiomas -->
+                            <option value="Idiomas">Idiomas</option>
+
+                            
+                            <!-- Salud y Bienestar -->
+                            <option value="Salud y Bienestar">Salud y Bienestar</option>
+                            <option value="Nutrición">Nutrición</option>
+                            <option value="Fitness">Fitness</option>
+                    
+                            <option value="Meditación">Meditación</option>
+                            <option value="Psicología">Psicología</option>
+            
+                            
+                            <!-- Gastronomía -->
+                            <option value="Gastronomía">Gastronomía</option>
+                            <option value="Cocina">Cocina</option>
+                            <option value="Pastelería">Pastelería</option>
+                            <option value="Repostería">Repostería</option>
+                            <option value="Sommelier">Sommelier</option>
+                            <option value="Bartender">Bartender</option>
+                            
+                            <!-- Desarrollo Personal -->
+                            <option value="Desarrollo Personal">Desarrollo Personal</option>
+                            <option value="Oratoria">Oratoria</option>
+                            <option value="Negociación">Negociación</option>
+                            <option value="Productividad">Productividad</option>
+                            <option value="Habilidades Blandas">Habilidades Blandas</option>
+                            <option value="Inteligencia Emocional">Inteligencia Emocional</option>
+                            <option value="Liderazgo Personal">Liderazgo Personal</option>
+                            
+                            <!-- Ciencias e Ingeniería -->
+                            <option value="Ciencias">Ciencias</option>
+                            <option value="Matemáticas">Matemáticas</option>
+                            <option value="Física">Física</option>
+                            <option value="Química">Química</option>
+                            <option value="Biología">Biología</option>
+                            <option value="Ingeniería">Ingeniería</option>
+                            <option value="Arquitectura">Arquitectura</option>
+                            <option value="Robótica">Robótica</option>
+                            <option value="Electrónica">Electrónica</option>
+                            <option value="Mecánica">Mecánica</option>
+                            <option value="Civil">Civil</option>
+                            
+                            <!-- Legal -->
+                            <option value="Legal">Legal</option>
+                            <option value="Derecho">Derecho</option>
+                            <option value="Derecho Laboral">Derecho Laboral</option>
+                            <option value="Propiedad Intelectual">Propiedad Intelectual</option>
+                            <option value="Impuestos">Impuestos</option>
+                            
+                            <!-- Educación -->
+                            <option value="Educación">Educación</option>
+                            <option value="Pedagogía">Pedagogía</option>
+                            <option value="Docencia">Docencia</option>
+                            <option value="Capacitación Empresarial">Capacitación Empresarial</option>
+                            
+                            <!-- Otros -->
+                            <option value="Servicio al Cliente">Servicio al Cliente</option>
+                            <option value="Calidad">Calidad</option>
+                            <option value="Auditoría">Auditoría</option>
+                            <option value="Riesgos">Riesgos</option>
+                            <option value="Cumplimiento">Cumplimiento</option>
+                            <option value="Sostenibilidad">Sostenibilidad</option>
+                            <option value="RSE">RSE</option>
+                            <option value="Medio Ambiente">Medio Ambiente</option>
+                            <option value="Energías Renovables">Energías Renovables</option>
+                            <option value="Agricultura">Agricultura</option>
+                            <option value="Ganadería">Ganadería</option>
+                            <option value="Veterinaria">Veterinaria</option>
+                        </select>
+                        <div class="error-message" id="cursoCategoriaError"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cursoTipo">Tipo de Curso *</label>
+                        <select id="cursoTipo" class="form-control">
+                            <option value="regular">Curso Estándar</option>
+                            <option value="personalizado">Curso Personalizado</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Campos para cursos personalizados -->
+                <div id="cursoPersonalizadoFields" style="display: none;">
+                    <h4>Información Adicional para Curso Personalizado</h4>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="cursoCliente">Cliente</label>
+                            <input type="text" id="cursoCliente" class="form-control" maxlength="50" placeholder="Nombre del cliente o empresa">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="cursoTipoCliente">Tipo de Cliente</label>
+                            <select id="cursoTipoCliente" class="form-control">
+                                <option value="">Seleccione</option>
+                                <option value="Empresa">Empresa</option>
+                                <option value="Individuo">Individuo</option>
+                                <option value="Institución">Institución</option>
+                                <option value="Gobierno">Gobierno</option>
+                                <option value="ONG">ONG</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="cursoParticipantes">Número de Participantes</label>
+                            <input type="text" id="cursoParticipantes" class="form-control" placeholder="Ej: 15">
+                            <div class="error-message" id="cursoParticipantesError"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="cursoGrupoDestinatario">Grupo Destinatario</label>
+                            <input type="text" id="cursoGrupoDestinatario" class="form-control" maxlength="50" placeholder="Ej: Equipo de Marketing">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    <button type="button" id="cancelCursoBtn" class="btn btn-secondary">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+    <!-- Course Units Modal -->
+    <div id="unidadesModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="unidadesModalTitle">Unidades del Curso</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div id="unidadesAlert" class="alert" style="display: none;"></div>
+            
+            <div style="text-align: right; margin-bottom: 1rem;">
+                <button id="addUnidadBtn" class="btn btn-success"><i class="fas fa-plus"></i> Agregar Unidad</button>
+            </div>
+            
+            <div class="table-container">
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Duración</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="unidadesTableBody">
+                        <!-- Las unidades se cargarán dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Unit Modal -->
+    <div id="unidadFormModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="unidadFormTitle">Agregar Nueva Unidad</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div id="unidadFormAlert" class="alert" style="display: none;"></div>
+            <form id="unidadForm">
+                <input type="hidden" id="unidadId">
+                <input type="hidden" id="cursoUnidadId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="unidadNombre">Nombre *</label>
+                        <input type="text" id="unidadNombre" class="form-control" required>
+                        <div class="error-message" id="unidadNombreError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="unidadDuracion">Duración (horas) *</label>
+                        <input type="number" id="unidadDuracion" class="form-control" required min="1">
+                        <div class="error-message" id="unidadDuracionError"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="unidadDescripcion">Descripción</label>
+                    <textarea id="unidadDescripcion" class="form-control" rows="3"></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit", class="btn btn-primary">Guardar</button>
+                    <button type="button" id="cancelUnidadBtn" class="btn btn-warning">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Student Modal -->
+    <div id="estudianteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="estudianteModalTitle">Agregar Nuevo Estudiante</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div id="estudianteAlert" class="alert" style="display: none;"></div>
+            <form id="estudianteForm">
+                <input type="hidden" id="estudianteId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="estudianteCedula">Cédula de Identidad *</label>
+                        <input type="text" id="estudianteCedula" class="form-control" required maxlength="8">
+                        <div class="error-message" id="estudianteCedulaError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="estudianteNombre">Nombre Completo *</label>
+                        <input type="text" id="estudianteNombre" class="form-control" required>
+                        <div class="error-message" id="estudianteNombreError"></div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="estudianteEmail">Email *</label>
+                        <input type="email" id="estudianteEmail" class="form-control" required>
+                        <div class="error-message" id="estudianteEmailError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="estudianteTelefono">Teléfono *</label>
+                        <div style="display: flex;">
+                            <span style="padding: 0.75rem; background-color: var(--header-bg); border: 1px solid var(--border); border-right: none; border-radius: 5px 0 0 5px;">+58</span>
+                            <input type="tel" id="estudianteTelefono" class="form-control" required maxlength="10" style="border-radius: 0 5px 5px 0;">
+                        </div>
+                        <div class="error-message" id="estudianteTelefonoError"></div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="estudianteCurso">Curso *</label>
+                        <select id="estudianteCurso" class="form-control" required>
+                            <!-- Los cursos se cargarán dinámicamente -->
+                        </select>
+                        <div class="error-message" id="estudianteCursoError"></div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    <button type="button" id="cancelEstudianteBtn" class="btn btn-warning">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Instructor Modal -->
+    <div id="instructorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="instructorModalTitle">Agregar Nuevo Profesor</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div id="instructorAlert" class="alert" style="display: none;"></div>
+            <form id="instructorForm">
+                <input type="hidden" id="instructorId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="instructorNombre">Nombre Completo *</label>
+                        <input type="text" id="instructorNombre" class="form-control" required>
+                        <div class="error-message" id="instructorNombreError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="instructorEmail">Correo Electrónico *</label>
+                        <input type="email" id="instructorEmail" class="form-control" required>
+                        <div class="error-message" id="instructorEmailError"></div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="instructorTelefono">Teléfono *</label>
+                        <div style="display: flex;">
+                            <span style="padding: 0.75rem; background-color: var(--header-bg); border: 1px solid var(--border); border-right: none; border-radius: 5px 0 0 5px;">+58</span>
+                            <input type="tel" id="instructorTelefono" class="form-control" required maxlength="10" style="border-radius: 0 5px 5px 0;">
+                        </div>
+                        <div class="error-message" id="instructorTelefonoError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="instructorEspecialidad">Especialidad *</label>
+                        <input type="text" id="instructorEspecialidad" class="form-control" required>
+                        <div class="error-message" id="instructorEspecialidadError"></div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="instructorCurso">Curso que Imparte *</label>
+                        <select id="instructorCurso" class="form-control" required>
+                            <!-- Los cursos se cargarán dinámicamente -->
+                        </select>
+                        <div class="error-message" id="instructorCursoError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="instructorEstado">Estado *</label>
+                        <select id="instructorEstado" class="form-control" required>
+                            <option value="activo">Activo</option>
+                            <option value="vacaciones">De Vacaciones</option>
+                        </select>
+                        <div class="error-message" id="instructorEstadoError"></div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    <button type="button" id="cancelInstructorBtn" class="btn btn-warning">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Payment Modal -->
+    <div id="pagoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="pagoModalTitle">Agregar Nuevo Pago</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div id="pagoAlert" class="alert" style="display: none;"></div>
+            <form id="pagoForm">
+                <input type="hidden" id="pagoId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pagoCurso">Curso *</label>
+                        <select id="pagoCurso" class="form-control" required>
+                            <!-- Los cursos se cargarán dinámicamente -->
+                        </select>
+                        <div class="error-message" id="pagoCursoError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="pagoEstudiante">Estudiante *</label>
+                        <select id="pagoEstudiante" class="form-control" required>
+                            <option value="">Seleccione un estudiante</option>
+                            <!-- Los estudiantes se cargarán dinámicamente -->
+                        </select>
+                        <div class="error-message" id="pagoEstudianteError"></div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pagoMonto">Monto ($) *</label>
+                        <input type="number" id="pagoMonto" class="form-control" required min="0" step="0.01">
+                        <div class="error-message" id="pagoMontoError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="pagoFecha">Fecha de Pago *</label>
+                        <input type="date" id="pagoFecha" class="form-control" required>
+                        <div class="error-message" id="pagoFechaError"></div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pagoMetodo">Método de Pago *</label>
+                        <select id="pagoMetodo" class="form-control" required>
+                            <option value="efectivo">Efectivo</option>
+                            <option value="transferencia">Transferencia</option>
+                        </select>
+                        <div class="error-message" id="pagoMetodoError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="pagoEstado">Estado *</label>
+                        <select id="pagoEstado" class="form-control" required>
+                            <option value="pendiente">Pendiente</option>
+                            <option value="pagado">Pagado</option>
+                        </select>
+                        <div class="error-message" id="pagoEstadoError"></div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    <button type="button" id="cancelPagoBtn" class="btn btn-warning">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Inasistencia Modal -->
+    <!-- Modal para Asistencia de Profesores -->
+<div id="inasistenciaModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="inasistenciaModalTitle">Registrar Asistencia de Profesor</h2>
+            <span class="close">&times;</span>
+        </div>
+        <div id="inasistenciaAlert" class="alert" style="display: none;"></div>
+        <form id="inasistenciaForm">
+            <input type="hidden" id="inasistenciaId">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="inasistenciaFecha">Fecha *</label>
+                    <input type="date" id="inasistenciaFecha" class="form-control" required>
+                    <div class="error-message" id="inasistenciaFechaError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="inasistenciaCurso">Curso *</label>
+                    <select id="inasistenciaCurso" class="form-control" required>
+                        <!-- Los cursos se cargarán dinámicamente -->
+                    </select>
+                    <div class="error-message" id="inasistenciaCursoError"></div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="inasistenciaProfesor">Profesor *</label>
+                    <select id="inasistenciaProfesor" class="form-control" required>
+                        <!-- Los profesores se cargarán dinámicamente -->
+                    </select>
+                    <div class="error-message" id="inasistenciaProfesorError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="inasistenciaAsistio" style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="inasistenciaAsistio" checked>
+                        <span>El profesor asistió</span>
+                    </label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="inasistenciaJustificacion">Justificación (si no asistió)</label>
+                <textarea id="inasistenciaJustificacion" class="form-control" rows="3" placeholder="Motivo de la inasistencia..."></textarea>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                <button type="button" id="cancelInasistenciaBtn" class="btn btn-warning">Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+    <!-- Modal para Inasistencias de Estudiantes -->
+<div id="inasistenciaEstudianteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="inasistenciaEstudianteModalTitle">Registrar Asistencia</h2>
+            <span class="close">&times;</span>
+        </div>
+        <div id="inasistenciaEstudianteAlert" class="alert" style="display: none;"></div>
+        <form id="inasistenciaEstudianteForm">
+            <input type="hidden" id="inasistenciaEstudianteId">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="inasistenciaEstudianteCurso">Curso *</label>
+                    <select id="inasistenciaEstudianteCurso" class="form-control" required>
+                        <option value="">Seleccione un curso</option>
+                    </select>
+                    <div class="error-message" id="inasistenciaEstudianteCursoError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="inasistenciaEstudianteUnidad">Unidad/Clase *</label>
+                    <select id="inasistenciaEstudianteUnidad" class="form-control" required>
+                        <option value="">Seleccione una unidad</option>
+                    </select>
+                    <div class="error-message" id="inasistenciaEstudianteUnidadError"></div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="inasistenciaEstudianteEstudiante">Estudiante *</label>
+                    <select id="inasistenciaEstudianteEstudiante" class="form-control" required>
+                        <option value="">Seleccione un estudiante</option>
+                    </select>
+                    <div class="error-message" id="inasistenciaEstudianteEstudianteError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="inasistenciaEstudianteFecha">Fecha *</label>
+                    <input type="date" id="inasistenciaEstudianteFecha" class="form-control" required>
+                    <div class="error-message" id="inasistenciaEstudianteFechaError"></div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="inasistenciaEstudianteAsistio" style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="inasistenciaEstudianteAsistio">
+                        <span>El estudiante asistió a la clase</span>
+                    </label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="inasistenciaEstudianteJustificacion">Justificación (si no asistió)</label>
+                <textarea id="inasistenciaEstudianteJustificacion" class="form-control" rows="3" placeholder="Motivo de la inasistencia..."></textarea>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                <button type="button" id="cancelInasistenciaEstudianteBtn" class="btn btn-warning">Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal para Recordatorios -->
+<div id="recordatorioModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="recordatorioModalTitle">Agregar Nuevo Recordatorio</h2>
+            <span class="close">&times;</span>
+        </div>
+        <div id="recordatorioAlert" class="alert" style="display: none;"></div>
+        <form id="recordatorioForm">
+            <input type="hidden" id="recordatorioId">
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="recordatorioTitulo">Título *</label>
+                    <input type="text" id="recordatorioTitulo" class="form-control" required>
+                    <div class="error-message" id="recordatorioTituloError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="recordatorioTipo">Tipo *</label>
+                    <select id="recordatorioTipo" class="form-control" required>
+                        <option value="reunion">Reunión</option>
+                        <option value="evento">Evento</option>
+                        <option value="alerta">Alerta</option>
+                        <option value="nuevo_instructor">Nuevo Instructor</option>
+                        <option value="nuevo_curso">Nuevo Curso</option>
+                        <option value="curso_finalizado">Curso Finalizado</option>
+                    </select>
+                    <div class="error-message" id="recordatorioTipoError"></div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="recordatorioFecha">Fecha *</label>
+                    <input type="date" id="recordatorioFecha" class="form-control" required>
+                    <div class="error-message" id="recordatorioFechaError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="recordatorioHora">Hora *</label>
+                    <input type="time" id="recordatorioHora" class="form-control" required>
+                    <div class="error-message" id="recordatorioHoraError"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="recordatorioDescripcion">Descripción</label>
+                <textarea id="recordatorioDescripcion" class="form-control" rows="3" placeholder="Descripción del recordatorio..."></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="recordatorioRepetir">Repetir</label>
+                    <select id="recordatorioRepetir" class="form-control">
+                        <option value="no_repetir">No repetir</option>
+                        <option value="diario">Diario</option>
+                        <option value="semanal">Semanal</option>
+                        <option value="mensual">Mensual</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="recordatorioAlertaSonora">Alerta de Voz</label>
+                    <label class="status-toggle">
+                        <input type="checkbox" id="recordatorioAlertaSonora" checked>
+                        <span class="status-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                <button type="button" id="cancelRecordatorioBtn" class="btn btn-warning">Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Incluir el HTML del backup -->
+<div id="backup-container"></div>
+
+<script>
+// Cargar el HTML del backup
+fetch('backup.html')
+    .then(response => response.text())
+    .then(html => {
+        document.getElementById('backup-container').innerHTML = html;
+        // Ahora inicializar el módulo
+        initializeBackupModule();
+    })
+    .catch(error => {
+        console.error('Error loading backup HTML:', error);
+    });
+</script>
+       
+
+    <!-- Bootstrap JS -->
+  
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/estadisticas.js"></script> 
+    <script src="js/pagos.js"></script>
+    <script src="js/profesores.js"></script>
+    <script src="js/inasistencias-estudiantes.js"></script>
+    <script src="js/calificaciones.js"></script>
+    <script src="js/módulo-plantillas.js"></script>
+    <script src="js/módulo-editor.js"></script>
+    <script src="js/módulo-rellenar.js"></script>
+    <script src="js/módulo-generar.js"></script>
+    <script src="js/recordatorios.js"></script>
+    <script src="js/backup.js"></script>
+    <script src="IA/chatbot.js"></script>
+    <script src="js/app.js"></script>
+    <link rel="stylesheet" href="css/horario.css">
+<script src="js/horario.js"></script>
+<script src="lista-espera.js"></script>
+   <link rel="stylesheet" href="css/zeq-assistant.css">
+</body>
+</html>
